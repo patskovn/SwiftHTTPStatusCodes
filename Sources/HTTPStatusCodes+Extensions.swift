@@ -7,6 +7,9 @@
 //
 
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 public extension HTTPStatusCode {
     /// Informational - Request received, continuing process.
@@ -29,7 +32,7 @@ public extension HTTPStatusCode {
     var isServerError: Bool {
         return isIn(range: 500...599)
     }
-    
+
     /// - returns: `true` if the status code is in the provided range, false otherwise.
     private func isIn(range: ClosedRange<HTTPStatusCode.RawValue>) -> Bool {
         return range.contains(rawValue)
@@ -57,7 +60,7 @@ extension HTTPStatusCode: CustomDebugStringConvertible, CustomStringConvertible 
 // MARK: - HTTP URL Response
 
 public extension HTTPStatusCode {
-    
+
     /// Obtains a possible status code from an optional HTTP URL response.
     init?(HTTPResponse: HTTPURLResponse?) {
         guard let statusCodeValue = HTTPResponse?.statusCode else {
@@ -76,21 +79,24 @@ public extension HTTPStatusCode {
 }
 
 public extension HTTPURLResponse {
-    
+
+    #if canImport(ObjectiveC)
     /**
      * Marked internal to expose (as `statusCodeValue`) for Objective-C interoperability only.
      *
-     * - returns: the receiver’s HTTP status code.
+     * - returns: the receiver's HTTP status code.
      */
     @objc(statusCodeValue) var statusCodeEnum: HTTPStatusCode {
         return HTTPStatusCode(HTTPResponse: self)!
     }
-    
-    /// - returns: the receiver’s HTTP status code.
+    #endif
+
+    /// - returns: the receiver's HTTP status code.
     var statusCodeValue: HTTPStatusCode? {
         return HTTPStatusCode(HTTPResponse: self)
     }
-    
+
+    #if canImport(ObjectiveC)
     /**
      * Initializer for NSHTTPURLResponse objects.
      *
@@ -106,56 +112,57 @@ public extension HTTPURLResponse {
     convenience init?(url: URL, statusCode: HTTPStatusCode, httpVersion: String?, headerFields: [String : String]?) {
         self.init(url: url, statusCode: statusCode.rawValue, httpVersion: httpVersion, headerFields: headerFields)
     }
+    #endif
 }
 
 // MARK: - Deprecated cases
 
 public extension HTTPStatusCode {
-    
+
     /// - deprecated: Renamed to `payloadTooLarge`
     @available(*, deprecated, renamed: "payloadTooLarge")
     static let requestEntityTooLarge = payloadTooLarge
-    
+
     /// - deprecated: Renamed to `uriTooLong`
     @available(*, deprecated, renamed: "uriTooLong")
     static let requestURITooLong = uriTooLong
-    
+
     /// - deprecated: Renamed to `rangeNotSatisfiable`
     @available(*, deprecated, renamed: "rangeNotSatisfiable")
     static let requestedRangeNotSatisfiable = rangeNotSatisfiable
-    
+
     /// - deprecated: Renamed to `iisLoginTimeout`
     @available(*, deprecated, renamed: "iisLoginTimeout")
     static let loginTimeout = iisLoginTimeout
-    
+
     /// - deprecated: Renamed to `iisRetryWith`
     @available(*, deprecated, renamed: "iisRetryWith")
     static let retryWith = iisRetryWith
-    
+
     /// - deprecated: Renamed to `nginxNoResponse`
     @available(*, deprecated, renamed: "nginxNoResponse")
     static let noResponse = nginxNoResponse
-    
+
     /// - deprecated: Renamed to `nginxSSLCertificateError`
     @available(*, deprecated, renamed: "nginxSSLCertificateError")
     static let certError = nginxSSLCertificateError
-    
+
     /// - deprecated: Renamed to `nginxSSLCertificateRequired`
     @available(*, deprecated, renamed: "nginxSSLCertificateRequired")
     static let noCert = nginxSSLCertificateRequired
-    
+
     /// - deprecated: Renamed to `nginxHTTPToHTTPS`
     @available(*, deprecated, renamed: "nginxHTTPToHTTPS")
     static let httpToHTTPS = nginxHTTPToHTTPS
-    
+
     /// - deprecated: Renamed to `nginxClientClosedRequest`
     @available(*, deprecated, renamed: "nginxClientClosedRequest")
     static let clientClosedRequest = nginxClientClosedRequest
-    
+
     /// - deprecated: Renamed to `networkConnectTimeoutError`
     @available(*, deprecated, renamed: "networkConnectTimeoutError")
     static let networkTimeoutError = networkConnectTimeoutError
-    
+
     /// Returned by version 1 of the Twitter Search and Trends API when the client is being rate limited; versions 1.1 and later use the 429 Too Many Requests (`tooManyRequests`) response code instead.
     ///
     /// - seealso: [Twitter Error Codes & Responses](https://dev.twitter.com/docs/error-codes-responses)
@@ -163,8 +170,9 @@ public extension HTTPStatusCode {
     static let twitterEnhanceYourCalm = tooManyRequests
 }
 
+#if canImport(ObjectiveC)
 public extension HTTPURLResponse {
-    
+
     /// - deprecated: Renamed to `init(url:statusCode:httpVersion:headerFields)` to correct Swift 3 naming convention.
     @available(*, deprecated, renamed: "init(url:statusCode:httpVersion:headerFields:)", message: "Renamed to correct Swift 3 naming convention")
     @nonobjc
@@ -172,6 +180,7 @@ public extension HTTPURLResponse {
         self.init(url: url, statusCode: statusCode, httpVersion: HTTPVersion, headerFields: headerFields)
     }
 }
+#endif
 
 // MARK: - Remove cases
 
@@ -179,7 +188,7 @@ public extension HTTPURLResponse {
 private let __Unavailable: HTTPStatusCode! = nil
 
 public extension HTTPStatusCode {
-    
+
     /// Checkpoint: 103
     ///
     /// Used in the resumable requests proposal to resume aborted PUT or POST requests.
@@ -187,7 +196,7 @@ public extension HTTPStatusCode {
     /// - seealso: [Original proposal](https://web.archive.org/web/20151013212135/http://code.google.com/p/gears/wiki/ResumableHttpRequestsProposal)
     @available(*, unavailable, renamed: "earlyHints", message: "Replaced by RFC standard code with different meaning")
     static let checkpoint = __Unavailable
-    
+
     /// Switch Proxy: 306
     ///
     /// No longer used. Originally meant "Subsequent requests should use the specified proxy."
@@ -195,13 +204,13 @@ public extension HTTPStatusCode {
     /// - seealso: [Original draft](https://tools.ietf.org/html/draft-cohen-http-305-306-responses-00)
     @available(*, unavailable, message: "No longer used")
     static let switchProxy = __Unavailable
-    
+
     /// Authentication Timeout: 419
     ///
     /// Removed from Wikipedia page.
     @available(*, unavailable, message: "No longer available")
     static let authenticationTimeout = __Unavailable
-    
+
     /// Method Failure: 419
     ///
     /// A deprecated response used by the Spring Framework when a method has failed.
@@ -209,7 +218,7 @@ public extension HTTPStatusCode {
     /// - seealso: [Spring Framework: HttpStatus enum documentation - `METHOD_FAILURE`](https://docs.spring.io/spring/docs/current/javadoc-api/org/springframework/http/HttpStatus.html#METHOD_FAILURE)
     @available(*, unavailable, message: "Deprecated")
     static let springFrameworkMethodFailure = __Unavailable
-    
+
     /// Request Header Too Large: 494
     ///
     /// Removed and replaced with `RequestHeaderFieldsTooLarge` - 431
